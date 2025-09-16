@@ -36,6 +36,6 @@ class UpdateAdvertisementRequest(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
     price: Optional[float] = None
-    owner: Optional[float] = None
+    owner: Optional[str] = None
 
     

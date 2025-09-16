@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from sqlalchemy import select
 
 from lifespan import lifespan
 from schema import (IdResponse, CreateAdvertisementRequest, GetAdvertisementResponse,
@@ -44,16 +45,24 @@ async def get_advertisement(session: SessionDependency, advertisement_id: int):
     return advertisement.format_dict
 
 
-
-
-
-
-@app.get(path="/v1/advertisement?{query_string}/", response_model=SearchAdvertisementResponse)
-async def search_advertisement(
-    session: SessionDependency, title: str, price: float, owner: str):
+@app.get(path="/v1/advertisement", response_model=SearchAdvertisementResponse)
+async def search_advertisement(session: SessionDependency,
+    title: str = None, description: str = None, price: float = None, owner: str = None):
     """Поиск Рекламы по полям"""
+    
+    query = select(Advertisement)
 
-    return {"advertisements": [1, 2, 3, 4, 5]}
+    if title is not None:
+        query = query.where(Advertisement.title == title)
+    if description is not None:
+        query = query.where(Advertisement.description == description)
+    if price is not None:
+        query = query.where(Advertisement.price == price)
+    if owner is not None:
+        query = query.where(Advertisement.owner == owner)
+
+    advertisements = await session.scalars(query.limit(10.000))
+    return {"advertisements": [advertisement.id for advertisement in advertisements]}
 
 
 @app.patch(path="/v1/advertisement/{advertisement_id}", response_model=IdResponse)
@@ -61,13 +70,30 @@ async def patch_advertisement(
     session: SessionDependency, advertisement_id: int, item: UpdateAdvertisementRequest):
     """Обновление Рекламы"""
 
-    return {"id": advertisement_id}
+    advertisement = await crud.get_item_by_id(
+        session=session, orm_cls=Advertisement, item_id=advertisement_id)
+    
+    if item.title is not None:
+        advertisement.title = item.title
+    if item.description is not None:
+        advertisement.description = item.description
+    if item.price is not None:
+        advertisement.price = item.price
+    if item.owner is not None:
+        advertisement.owner = item.owner
+
+    await crud.add_item(session=session, orm_item=advertisement)
+    return advertisement.id_dict
 
 
-@app.delete(path="/v1//advertisement/{advertisement_id}", response_model=IdResponse)
+@app.delete(path="/v1/advertisement/{advertisement_id}", response_model=IdResponse)
 async def delete_advertisement(session: SessionDependency, advertisement_id: int):
     """Удаление Рекламы"""
 
-    return {"id": advertisement_id}
+    advertisement = await crud.get_item_by_id(
+        session=session, orm_cls=Advertisement, item_id=advertisement_id)
+    
+    await crud.delete_item(session=session, orm_item=advertisement)
+    return advertisement.id_dict
 
 

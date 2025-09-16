@@ -21,3 +21,9 @@ async def add_item(session: AsyncSession, orm_item: ORM_OBJ):
     except IntegrityError:
         raise HTTPException(status_code=409, detail="Такой объект уже существует!")
 
+
+async def delete_item(session: AsyncSession, orm_item: ORM_OBJ):
+    """Удаляет запись из Базы данных"""
+    await session.delete(orm_item)
+    await session.commit()
+
