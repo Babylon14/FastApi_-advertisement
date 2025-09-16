@@ -21,11 +21,12 @@ class Base(DeclarativeBase, AsyncAttrs):
 
 
 class Advertisement(Base):
-
+    """Модель Реклама"""
     __tablename__ = "advertisements"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String, index=True)
+    description: Mapped[str] = mapped_column(String)
     price: Mapped[Decimal] = mapped_column(Numeric(precision=8, scale=2), default=Decimal("0.00"))
     owner: Mapped[str] = mapped_column(String)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -38,6 +39,7 @@ class Advertisement(Base):
         return {
             "id": self.id,
             "title": self.title,
+            "description": self.description,
             "price": float(self.price),
             "owner": self.owner,
             "created_at": self.created_at.isoformat()
