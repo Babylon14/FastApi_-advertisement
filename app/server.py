@@ -4,6 +4,8 @@ from lifespan import lifespan
 from schema import (IdResponse, CreateAdvertisementRequest, GetAdvertisementResponse,
                     SearchAdvertisementResponse, UpdateAdvertisementRequest)
 from dependency import SessionDependency
+from models import Advertisement
+import crud
 
 
 app = FastAPI(
@@ -23,14 +25,27 @@ async def cmd_start():
 async def create_advertisement(session: SessionDependency, item: CreateAdvertisementRequest):
     """Создание Рекламы"""
 
-    return {"id": 1}
+    advertisement = Advertisement(
+        title=item.title,
+        description=item.description,
+        price=item.price,
+        owner=item.owner
+    )
+    await crud.add_item(session=session, orm_item=advertisement)
+    return advertisement.id_dict
 
 
-@app.get(path="/v1/advertisement{advertisement_id}", response_model=GetAdvertisementResponse)
+@app.get(path="/v1/advertisement/{advertisement_id}", response_model=GetAdvertisementResponse)
 async def get_advertisement(session: SessionDependency, advertisement_id: int):
     """Получение Рекламы"""
 
-    pass
+    advertisement = await crud.get_item_by_id(
+        session=session, orm_cls=Advertisement, item_id=advertisement_id)
+    return advertisement.format_dict
+
+
+
+
 
 
 @app.get(path="/v1/advertisement?{query_string}/", response_model=SearchAdvertisementResponse)
