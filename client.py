@@ -14,7 +14,7 @@ async def main():
             print(f"Статус: {response.status}")
 
 
-# asyncio.run(main())
+asyncio.run(main())
 
 # """Асинхронная ТОЧКА ВХОДА"""
 # async def main():
