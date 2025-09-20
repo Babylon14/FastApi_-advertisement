@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from sqlalchemy import Numeric, Integer, String, Text, DateTime, func
+from sqlalchemy import Numeric, Integer, String, DateTime, Boolean
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncAttrs
 
@@ -43,6 +43,32 @@ class Advertisement(Base):
             "price": float(self.price),
             "owner": self.owner,
             "created_at": self.created_at.isoformat()
+        }
+
+
+class User(Base):
+    """Модель Пользователь"""
+    __tablename__ = "users"
+
+    id: Mapped[int]
+    username: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    email: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    hashed_password: Mapped[str] = mapped_column(String, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    def __repr__(self):
+        return f"<User(id={self.id}, username={self.username}, email={self.email}, \
+        is_active={self.is_active}, is_admin={self.is_admin})>"
+
+    @property
+    def format_dict(self):
+        return {
+            "id": self.id,
+            "username": self.username,
+            "email": self.email,
+            "is_active": self.is_active,
+            "is_admin": self.is_admin,
         }
 
 
