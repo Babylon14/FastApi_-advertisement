@@ -20,26 +20,27 @@ import asyncio
 # asyncio.run(main())
 
 
+# token = response.json()["token"]
 
-
-"""Асинхронная ТОЧКА ВХОДА"""
-async def main():
-    async with aiohttp.ClientSession() as session:
-        async with session.post(
-            url="http://localhost:8000/v1/advertisement",
-            json={
-                "title": "Уборка гаража",
-                "description": "Услуги по уборке гаража",
-                "price": 5560.00,
-                "owner": "Уборка+"
-                }
-            ) as response:
+# """Асинхронная ТОЧКА ВХОДА"""
+# async def main():
+#     async with aiohttp.ClientSession() as session:
+#         async with session.post(
+#             url="http://localhost:8000/v1/advertisement",
+#             json={
+#                 "title": "Уборка гаража",
+#                 "description": "Услуги по уборке гаража",
+#                 "price": 5560.00,
+#                 "owner": "Уборка+"
+#                 },
+#             headers={"x-token": token}
+#             ) as response:
               
-            print(await response.json())
-            print(f"Статус: {response.status}")
+#             print(await response.json())
+#             print(f"Статус: {response.status}")
 
 
-asyncio.run(main())
+# asyncio.run(main())
 
 
 # """Асинхронная ТОЧКА ВХОДА"""

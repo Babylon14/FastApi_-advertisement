@@ -33,23 +33,26 @@ async def create_advertisement(
         title=item.title,
         description=item.description,
         price=item.price,
-        owner=item.owner
+        owner=item.owner,
+        user_id=token.user_id
     )
     await crud.add_item(session=session, orm_item=advertisement)
     return advertisement.id_dict
 
 
 @app.get(path="/v1/advertisement/{advertisement_id}", response_model=GetAdvertisementResponse)
-async def get_advertisement(session: SessionDependency, advertisement_id: int):
+async def get_advertisement(session: SessionDependency, token: TokenDependency, advertisement_id: int):
     """Получение Рекламы"""
 
     advertisement = await crud.get_item_by_id(
         session=session, orm_cls=Advertisement, item_id=advertisement_id)
-    return advertisement.format_dict
+    if token.user.role == "admin" or advertisement.user_id == token.user_id:
+        return advertisement.format_dict
+    raise HTTPException(status_code=403, detail="У вас недостаточно прав для выполнения операции!")
 
 
 @app.get(path="/v1/advertisement", response_model=SearchAdvertisementResponse)
-async def search_advertisement(session: SessionDependency,
+async def search_advertisement(session: SessionDependency, token: TokenDependency,
     title: str = None, description: str = None, price: float = None, owner: str = None):
     """Поиск Рекламы по полям"""
     
@@ -70,7 +73,7 @@ async def search_advertisement(session: SessionDependency,
 
 @app.patch(path="/v1/advertisement/{advertisement_id}", response_model=IdResponse)
 async def patch_advertisement(
-    session: SessionDependency, advertisement_id: int, item: UpdateAdvertisementRequest):
+    session: SessionDependency, token: TokenDependency, advertisement_id: int, item: UpdateAdvertisementRequest):
     """Обновление Рекламы"""
 
     advertisement = await crud.get_item_by_id(
@@ -90,7 +93,7 @@ async def patch_advertisement(
 
 
 @app.delete(path="/v1/advertisement/{advertisement_id}", response_model=IdResponse)
-async def delete_advertisement(session: SessionDependency, advertisement_id: int):
+async def delete_advertisement(session: SessionDependency, token: TokenDependency, advertisement_id: int):
     """Удаление Рекламы"""
 
     advertisement = await crud.get_item_by_id(

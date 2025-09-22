@@ -6,6 +6,8 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 import uuid
 import config
 
+from custom_types import ROLE
+
 
 """Создание движка и сессии"""
 engine = create_async_engine(config.ASYNC_DSN)
@@ -30,6 +32,9 @@ class Advertisement(Base):
     price: Mapped[Decimal] = mapped_column(Numeric(precision=8, scale=2), default=Decimal("0.00"))
     owner: Mapped[str] = mapped_column(String)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    user: Mapped["User"] = relationship("User", lazy="joined", back_populates="advertisements")
 
     def __repr__(self):
         return f"<Advertisement(id={self.id}, title={self.title!r}, price={self.price})>"
@@ -42,7 +47,8 @@ class Advertisement(Base):
             "description": self.description,
             "price": float(self.price),
             "owner": self.owner,
-            "created_at": self.created_at.isoformat()
+            "created_at": self.created_at.isoformat(),
+            "user_id": self.user_id
         }
 
 
@@ -53,7 +59,12 @@ class User(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
     hashed_password: Mapped[str] = mapped_column(String, nullable=False)
+    role: Mapped[ROLE] = mapped_column(String, default="user")
+
     tokens: Mapped[list["Token"]] = relationship("Token", lazy="joined", back_populates="user")
+    advertisements: Mapped[list["Advertisement"]] = relationship(
+        "Advertisement", lazy="joined", back_populates="user")
+
 
     @property
     def format_dict(self):
