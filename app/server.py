@@ -6,7 +6,7 @@ from schema import (IdResponse, CreateAdvertisementRequest, GetAdvertisementResp
                     SearchAdvertisementResponse, UpdateAdvertisementRequest,
                     LoginRequest, LoginResponse, CreateUserRequest, CreateUserResponse)
 
-from dependency import SessionDependency
+from dependency import SessionDependency, TokenDependency
 from models import Advertisement, User, Token
 import crud, auth
 
@@ -25,7 +25,8 @@ async def cmd_start():
 
 
 @app.post(path="/v1/advertisement", response_model=IdResponse)
-async def create_advertisement(session: SessionDependency, item: CreateAdvertisementRequest):
+async def create_advertisement(
+    session: SessionDependency, token: TokenDependency, item: CreateAdvertisementRequest):
     """Создание Рекламы"""
 
     advertisement = Advertisement(

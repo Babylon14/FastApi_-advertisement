@@ -2,44 +2,44 @@ import aiohttp
 import asyncio
 
 
-"""Асинхронная ТОЧКА ВХОДА"""
-async def main():
-    async with aiohttp.ClientSession() as session:
-        async with session.post(
-            url="http://localhost:8000/v1/login",
-            json={
-                "name": "Antony Corn",
-                "password": "test_password"
-            }
-        ) as response:
-              
-            print(await response.json())
-            print(f"Статус: {response.status}")
-            token = response.json()["token"]
-
-asyncio.run(main())
-
-
-
-
 # """Асинхронная ТОЧКА ВХОДА"""
 # async def main():
 #     async with aiohttp.ClientSession() as session:
 #         async with session.post(
-#             url="http://localhost:8000/v1/advertisement",
+#             url="http://localhost:8000/v1/login",
 #             json={
-#                 "title": "Уборка гаража",
-#                 "description": "Услуги по уборке гаража",
-#                 "price": 5560.00,
-#                 "owner": "Уборка+"
-#                 }
-#             ) as response:
+#                 "name": "Antony Corn",
+#                 "password": "test_password"
+#             }
+#         ) as response:
               
 #             print(await response.json())
 #             print(f"Статус: {response.status}")
-
+#             token = response.json()["token"]
 
 # asyncio.run(main())
+
+
+
+
+"""Асинхронная ТОЧКА ВХОДА"""
+async def main():
+    async with aiohttp.ClientSession() as session:
+        async with session.post(
+            url="http://localhost:8000/v1/advertisement",
+            json={
+                "title": "Уборка гаража",
+                "description": "Услуги по уборке гаража",
+                "price": 5560.00,
+                "owner": "Уборка+"
+                }
+            ) as response:
+              
+            print(await response.json())
+            print(f"Статус: {response.status}")
+
+
+asyncio.run(main())
 
 
 # """Асинхронная ТОЧКА ВХОДА"""
