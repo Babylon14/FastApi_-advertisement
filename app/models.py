@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
-from sqlalchemy import Numeric, Integer, String, Text, DateTime, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import Numeric, Integer, String, DateTime, func, UUID, ForeignKey
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncAttrs
 
 import config
@@ -46,6 +46,41 @@ class Advertisement(Base):
         }
 
 
+class Token(Base):
+    """Модель Токен"""
+    __tablename__ = "token"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token: Mapped[UUID] = mapped_column(UUID, unique=True, server_default=func.gen_random_uuid())
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
+    user: Mapped["User"] = relationship("User", lazy="joined", back_populates="token")
+
+    @property
+    def format_dict(self):
+        return {"token": self.token}
+
+
+class User(Base):
+    """Модель Пользователь"""
+    __tablename__ = "user"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    hashed_password: Mapped[str] = mapped_column(String, nullable=False)
+    tokens: Mapped[list[Token]] = relationship(Token, lazy="joined", back_populates="user") 
+
+    @property
+    def format_dict(self):
+        return {"id": self.id, "name": self.name}
+
+
+"""Типизация ORM-моделей"""
+ORM_OBJ = Advertisement | User | Token
+ORM_CLS = type[Advertisement] | type[User] | type[Token]
+
+
 async def init_orm():
     """Инициализация ORM"""
     async with engine.begin() as conn:
@@ -56,8 +91,4 @@ async def close_orm():
     """Закрытие ORM"""
     await engine.dispose()
 
-
-"""Типизация ORM-моделей"""
-ORM_OBJ = Advertisement
-ORM_CLS = type[Advertisement]
 
