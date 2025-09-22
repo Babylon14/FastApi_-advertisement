@@ -5,16 +5,22 @@ import asyncio
 """Асинхронная ТОЧКА ВХОДА"""
 async def main():
     async with aiohttp.ClientSession() as session:
-        async with session.get(
-            url="http://localhost:8000/v1/advertisement",
-            params={"price": "5560.00"}
+        async with session.post(
+            url="http://localhost:8000/v1/login",
+            json={
+                "name": "Antony Corn",
+                "password": "test_password"
+            }
         ) as response:
               
             print(await response.json())
             print(f"Статус: {response.status}")
-
+            token = response.json()["token"]
 
 asyncio.run(main())
+
+
+
 
 # """Асинхронная ТОЧКА ВХОДА"""
 # async def main():

@@ -120,10 +120,12 @@ async def login_user(session: SessionDependency, login_data: LoginRequest):
 async def create_user(session:SessionDependency, user_data: CreateUserRequest):
     """Создание Пользователя"""
 
-    user_dict = user_data.model_dump(exclude_unset=True)
-    user_dict["password"] = auth.hash_password(user_dict["password"])
-
-    user_orm_obj = User(**user_dict)
+    hashed_password = auth.hash_password(user_data.password)
+    
+    user_orm_obj = User(
+        name=user_data.name,
+        hashed_password=hashed_password
+    )
     await crud.add_item(session=session, orm_item=user_orm_obj)
     return user_orm_obj.id_dict
 
