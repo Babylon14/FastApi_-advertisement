@@ -102,7 +102,7 @@ async def delete_advertisement(session: SessionDependency, advertisement_id: int
 @app.post(path="/v1/login", tags=["login"], response_model=LoginResponse)
 async def login_user(session: SessionDependency, login_data: LoginRequest):
     """Логин Пользователя"""
-    
+
     query = select(User).where(User.name == login_data.name)
     user = await session.scalar(query)
 
@@ -114,5 +114,19 @@ async def login_user(session: SessionDependency, login_data: LoginRequest):
     token = Token(user_id=user.id)
     await crud.add_item(session=session, orm_item=token)
     return token.format_dict
+
+
+@app.post(path="/v1/user", tags=["user"], response_model=CreateUserResponse)
+async def create_user(session:SessionDependency, user_data: CreateUserRequest):
+    """Создание Пользователя"""
+
+    user_dict = user_data.model_dump(exclude_unset=True)
+    user_dict["password"] = auth.hash_password(user_dict["password"])
+
+    user_orm_obj = User(**user_dict)
+    await crud.add_item(session=session, orm_item=user_orm_obj)
+    return user_orm_obj.id_dict
+
+
 
 
