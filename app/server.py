@@ -1,12 +1,14 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from sqlalchemy import select
 
 from lifespan import lifespan
 from schema import (IdResponse, CreateAdvertisementRequest, GetAdvertisementResponse,
-                    SearchAdvertisementResponse, UpdateAdvertisementRequest)
+                    SearchAdvertisementResponse, UpdateAdvertisementRequest,
+                    LoginRequest, LoginResponse, CreateUserRequest, CreateUserResponse)
+
 from dependency import SessionDependency
-from models import Advertisement
-import crud
+from models import Advertisement, User, Token
+import crud, auth
 
 
 app = FastAPI(
@@ -95,5 +97,22 @@ async def delete_advertisement(session: SessionDependency, advertisement_id: int
     
     await crud.delete_item(session=session, orm_item=advertisement)
     return advertisement.id_dict
+
+
+@app.post(path="/v1/login", tags=["login"], response_model=LoginResponse)
+async def login_user(session: SessionDependency, login_data: LoginRequest):
+    """Логин Пользователя"""
+    
+    query = select(User).where(User.name == login_data.name)
+    user = await session.scalar(query)
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="Неверные учетные данные логина!")
+    if not auth.check_password(login_data.password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="Неверные учетные данные пароля!")
+    
+    token = Token(user_id=user.id)
+    await crud.add_item(session=session, orm_item=token)
+    return token.format_dict
 
 
