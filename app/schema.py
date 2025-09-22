@@ -1,6 +1,13 @@
 from datetime import datetime
 from pydantic import BaseModel
 from typing import Optional
+from uuid import UUID
+
+
+class BaseUserRequest(BaseModel):
+    """Базовый класс с информацией о Пользователе"""
+    name: str
+    password: str
 
 
 class IdResponse(BaseModel):
@@ -39,3 +46,21 @@ class UpdateAdvertisementRequest(BaseModel):
     owner: Optional[str] = None
 
     
+class LoginRequest(BaseUserRequest):
+    """Входящие данные на вход/логин пользователя в систему"""
+    pass
+
+
+class LoginResponse(BaseModel):
+    """Ответные данные в виде токена, на вход/логин пользователя в систему"""
+    token: UUID
+
+
+class CreateUserRequest(BaseUserRequest):
+    """Входящий данные при Создании пользователя (имя/пароль)"""
+    pass
+
+
+class CreateUserResponse(IdResponse):
+    """Входящий данные при Создании пользователя (id пользователя)"""
+    pass
