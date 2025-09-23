@@ -18,5 +18,5 @@ ASYNC_DSN = (
 )
 
 
-TOKEN_TTL_SEC = 60 * 60 * 24
+TOKEN_TTL_SEC = 60 * 60 * 48
 
