@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
-from sqlalchemy import Numeric, Integer, String, DateTime, func, UUID, ForeignKey
+from sqlalchemy import Numeric, Integer, String, DateTime, func, ForeignKey
+from sqlalchemy.dialects.postgresql import UUID 
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncAttrs
 import uuid
@@ -65,7 +66,6 @@ class User(Base):
     advertisements: Mapped[list["Advertisement"]] = relationship(
         "Advertisement", lazy="joined", back_populates="user")
 
-
     @property
     def format_dict(self):
         return {"id": self.id, "name": self.name}
@@ -88,7 +88,7 @@ class Token(Base):
 
     @property
     def format_dict(self):
-        return {"token": self.token}
+        return {"token": str(self.token)}
 
 
 """Типизация ORM-моделей"""

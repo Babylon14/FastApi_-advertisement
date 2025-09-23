@@ -2,74 +2,85 @@ import aiohttp
 import asyncio
 
 
-# """Асинхронная ТОЧКА ВХОДА"""
-# async def main():
-#     async with aiohttp.ClientSession() as session:
-#         async with session.post(
-#             url="http://localhost:8000/v1/login",
-#             json={
-#                 "name": "Antony Corn",
-#                 "password": "test_password"
-#             }
-#         ) as response:
-              
-#             print(await response.json())
-#             print(f"Статус: {response.status}")
-#             token = response.json()["token"]
+"""Асинхронная ТОЧКА ВХОДА"""
+async def main():
+    async with aiohttp.ClientSession() as session:
 
-# asyncio.run(main())
-
-
-# token = response.json()["token"]
-
-# """Асинхронная ТОЧКА ВХОДА"""
-# async def main():
-#     async with aiohttp.ClientSession() as session:
-#         async with session.post(
-#             url="http://localhost:8000/v1/advertisement",
-#             json={
-#                 "title": "Уборка гаража",
-#                 "description": "Услуги по уборке гаража",
-#                 "price": 5560.00,
-#                 "owner": "Уборка+"
-#                 },
-#             headers={"x-token": token}
-#             ) as response:
-              
-#             print(await response.json())
-#             print(f"Статус: {response.status}")
+        # Создание пользователя
+        async with session.post(
+            url="http://localhost:8000/v1/user",
+            json={
+                "name": "Antony Corn",
+                "password": "test_password"
+            }
+        ) as response:
+            result = await response.json()
+            print("Создание пользователя:", result)
+            print(f"Статус: {response.status}")
+            print("-" * 50)
 
 
-# asyncio.run(main())
+        # Логин пользователя
+        async with session.post(
+            url="http://localhost:8000/v1/login",
+            json={
+                "name": "Antony Corn",
+                "password": "test_password"
+            }
+        ) as response:
+            result = await response.json()
+            print("Логин:", result)
+            print(f"Статус: {response.status}")
+            
+            
+            token = result.get("token")  
+            print(f"Токен: {token}")
+            print("-" * 50)
 
 
-# """Асинхронная ТОЧКА ВХОДА"""
-# async def main():
-#     async with aiohttp.ClientSession() as session:
-#         async with session.patch(
-#             url="http://localhost:8000/v1/advertisement/6",
-#             json={
-#                 "title": "Уборка ВСЕГО и ВСЯ!",
-#                 "price": 100000.00,
-#                 }
-#             ) as response:
-              
-#             print(await response.json())
-#             print(f"Статус: {response.status}")
+        # Создание объявления (с токеном в заголовке)
+        async with session.post(
+            url="http://localhost:8000/v1/advertisement",
+            json={
+                "title": "Уборка гаража",
+                "description": "Услуги по уборке гаража",
+                "price": 5560.00,
+                "owner": "Уборка+"
+            },
+            headers={"x-token": token}
+        ) as response:
+            result = await response.json()
+            print("Создание объявления:", result)
+            print(f"Статус: {response.status}")
+            print("-" * 50)
 
 
-# asyncio.run(main())
+        # Поиск объявлений
+        async with session.get(
+            url="http://localhost:8000/v1/advertisement",
+            params={
+                "title": "Уборка гаража",
+                "description": "Услуги по уборке гаража", 
+                "price": 5560.00,
+                "owner": "Уборка+"
+            }
+        ) as response:
+            result = await response.json()
+            print("Поиск объявлений:", result)
+            print(f"Статус: {response.status}")
+            print("-" * 50)
 
 
-# """Асинхронная ТОЧКА ВХОДА"""
-# async def main():
-#     async with aiohttp.ClientSession() as session:
-#         async with session.delete(
-#             url="http://localhost:8000/v1/advertisement/2") as response:
-              
-#             print(await response.json())
-#             print(f"Статус: {response.status}")
+        # Получение конкретного объявления
+        async with session.get(
+            url="http://localhost:8000/v1/advertisement/1"  
+        ) as response:
+            result = await response.json()
+            print("Получение объявления:", result)
+            print(f"Статус: {response.status}")
 
 
-# asyncio.run(main())
+# Запуск асинхронной функции
+asyncio.run(main())
+
 

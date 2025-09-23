@@ -42,19 +42,17 @@ async def create_advertisement(
 
 
 @app.get(path="/v1/advertisement/{advertisement_id}", response_model=GetAdvertisementResponse)
-async def get_advertisement(session: SessionDependency, token: TokenDependency, advertisement_id: int):
+async def get_advertisement(session: SessionDependency, advertisement_id: int):
     """Получение Рекламы"""
 
     advertisement = await crud.get_item_by_id(
         session=session, orm_cls=Advertisement, item_id=advertisement_id)
-    if token.user.role == "admin" or advertisement.user_id == token.user_id:
-        return advertisement.format_dict
-    raise HTTPException(status_code=403, detail="У вас недостаточно прав для выполнения операции!")
+    return advertisement.format_dict
 
 
 @app.get(path="/v1/advertisement", response_model=SearchAdvertisementResponse)
-async def search_advertisement(session: SessionDependency, token: TokenDependency,
-    title: str = None, description: str = None, price: float = None, owner: str = None):
+async def search_advertisement(session: SessionDependency, title: str = None,
+                            description: str = None, price: float = None, owner: str = None):
     """Поиск Рекламы по полям"""
     
     query = select(Advertisement)
@@ -68,8 +66,9 @@ async def search_advertisement(session: SessionDependency, token: TokenDependenc
     if owner is not None:
         query = query.where(Advertisement.owner == owner)
 
-    advertisements = await session.scalars(query.limit(10.000))
-    return {"advertisements": [advertisement.id for advertisement in advertisements]}
+    advertisements = await session.scalars(query.limit(10000))
+    unique_advertisements = advertisements.unique()
+    return {"advertisements": [advertisement.id for advertisement in unique_advertisements]}
 
 
 @app.patch(path="/v1/advertisement/{advertisement_id}", response_model=IdResponse)
@@ -153,9 +152,9 @@ async def patch_user(
 
     user = await crud.get_item_by_id(session=session, orm_cls=User, item_id=user_id)
     if token.user.role == "admin" or user.id == token.user_id:
-        if user.name is not None:
+        if item.name is not None:
             user.name = item.name
-        if user.password is not None:
+        if item.password is not None:
             user.password = item.password
         await crud.add_item(session=session, orm_item=user)
         return user.id_dict
@@ -164,7 +163,7 @@ async def patch_user(
 
 @app.delete(path="/v1/user/{user_id}", response_model=IdResponse)
 async def delete_user(session: SessionDependency, token: TokenDependency, user_id: int):
-    """Удаление Пользоввателя"""
+    """Удаление Пользователя"""
 
     user = await crud.get_item_by_id(
         session=session, orm_cls=User, item_id=user_id)
