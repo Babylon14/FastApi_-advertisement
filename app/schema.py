@@ -64,3 +64,19 @@ class CreateUserRequest(BaseUserRequest):
 class CreateUserResponse(IdResponse):
     """Входящий данные при Создании пользователя (id пользователя)"""
     pass
+
+
+class GetUserResponse(BaseModel):
+    """Ответные данные на GET-запрос Пользователя"""
+    id: int
+    name: str
+    password: str
+    role: float
+
+
+class UpdateUserRequest(BaseModel):
+    """Входящие данные на PATCH-запрос Пользователя"""
+    name: Optional[str] = None
+    password: Optional[str] = None
+
+

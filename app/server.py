@@ -4,7 +4,8 @@ from sqlalchemy import select
 from lifespan import lifespan
 from schema import (IdResponse, CreateAdvertisementRequest, GetAdvertisementResponse,
                     SearchAdvertisementResponse, UpdateAdvertisementRequest,
-                    LoginRequest, LoginResponse, CreateUserRequest, CreateUserResponse)
+                    LoginRequest, LoginResponse, CreateUserRequest, CreateUserResponse,
+                    GetUserResponse, UpdateUserRequest)
 
 from dependency import SessionDependency, TokenDependency
 from models import Advertisement, User, Token
@@ -79,18 +80,20 @@ async def patch_advertisement(
     advertisement = await crud.get_item_by_id(
         session=session, orm_cls=Advertisement, item_id=advertisement_id)
     
-    if item.title is not None:
-        advertisement.title = item.title
-    if item.description is not None:
-        advertisement.description = item.description
-    if item.price is not None:
-        advertisement.price = item.price
-    if item.owner is not None:
-        advertisement.owner = item.owner
+    if token.user.role == "admin" or advertisement.user_id == token.user_id:
+        if item.title is not None:
+            advertisement.title = item.title
+        if item.description is not None:
+            advertisement.description = item.description
+        if item.price is not None:
+            advertisement.price = item.price
+        if item.owner is not None:
+            advertisement.owner = item.owner
 
-    await crud.add_item(session=session, orm_item=advertisement)
-    return advertisement.id_dict
-
+        await crud.add_item(session=session, orm_item=advertisement)
+        return advertisement.id_dict
+    raise HTTPException(status_code=403, detail="У вас недостаточно прав для выполнения операции!")
+    
 
 @app.delete(path="/v1/advertisement/{advertisement_id}", response_model=IdResponse)
 async def delete_advertisement(session: SessionDependency, token: TokenDependency, advertisement_id: int):
@@ -98,9 +101,10 @@ async def delete_advertisement(session: SessionDependency, token: TokenDependenc
 
     advertisement = await crud.get_item_by_id(
         session=session, orm_cls=Advertisement, item_id=advertisement_id)
-    
-    await crud.delete_item(session=session, orm_item=advertisement)
-    return advertisement.id_dict
+    if token.user.role == "admin" or advertisement.user_id == token.user_id:
+        await crud.delete_item(session=session, orm_item=advertisement)
+        return advertisement.id_dict
+    raise HTTPException(status_code=403, detail="У вас недостаточно прав для выполнения операции!")
 
 
 @app.post(path="/v1/login", tags=["login"], response_model=LoginResponse)
@@ -133,6 +137,42 @@ async def create_user(session:SessionDependency, user_data: CreateUserRequest):
     await crud.add_item(session=session, orm_item=user_orm_obj)
     return user_orm_obj.id_dict
 
+
+@app.get(path="/v1/user/{user_id}", response_model=GetUserResponse)
+async def get_user(session: SessionDependency, user_id: int):
+    """Получение Пользователя"""
+
+    user = await crud.get_item_by_id(session=session, orm_cls=User, item_id=user_id)
+    return user.format_dict
+    
+
+@app.patch(path="/v1/user/{user_id}", response_model=IdResponse)
+async def patch_user(
+    session: SessionDependency, token: TokenDependency, user_id: int, item: UpdateUserRequest):
+    """Обновление Пользователя"""
+
+    user = await crud.get_item_by_id(session=session, orm_cls=User, item_id=user_id)
+    if token.user.role == "admin" or user.id == token.user_id:
+        if user.name is not None:
+            user.name = item.name
+        if user.password is not None:
+            user.password = item.password
+        await crud.add_item(session=session, orm_item=user)
+        return user.id_dict
+    raise HTTPException(status_code=403, detail="У вас недостаточно прав для выполнения операции!")
+
+
+@app.delete(path="/v1/user/{user_id}", response_model=IdResponse)
+async def delete_user(session: SessionDependency, token: TokenDependency, user_id: int):
+    """Удаление Пользоввателя"""
+
+    user = await crud.get_item_by_id(
+        session=session, orm_cls=User, item_id=user_id)
+    if token.user.role == "admin" or user.id == token.user_id:
+        await crud.delete_item(session=session, orm_item=user)
+        return user.id_dict
+    raise HTTPException(status_code=403, detail="У вас недостаточно прав для выполнения операции!")
+    
 
 
 
